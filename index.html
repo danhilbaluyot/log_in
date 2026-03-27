@@ -153,6 +153,57 @@
         </div>
     </div>
 
+    <!-- ===== FORGOT PASSWORD MODAL ===== -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: #1a1a2e; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px;">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title text-white" id="forgotPasswordModalLabel">
+                        <i class="bi bi-key-fill me-2" style="color: #667eea;"></i>Reset Password
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Step 1: Enter email -->
+                    <form id="forgotPasswordForm">
+                        <p class="text-white-50 small mb-3">Enter your email address and we'll generate a reset token.</p>
+                        <div class="mb-3">
+                            <label for="forgotEmail" class="form-label" style="color:rgba(255,255,255,0.8);">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                                <input type="email" class="form-control" id="forgotEmail" placeholder="you@example.com" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 btn-submit">
+                            <span class="btn-text">Generate Reset Token</span>
+                        </button>
+                    </form>
+                    <div id="forgotResult" class="d-none mt-3"></div>
+
+                    <!-- Step 2: Enter new password (shown after token generated) -->
+                    <div id="resetStep2" class="d-none mt-4 pt-3" style="border-top: 1px solid rgba(255,255,255,0.1);">
+                        <form id="resetPasswordForm">
+                            <input type="hidden" id="resetTokenInput">
+                            <h6 class="text-white mb-3"><i class="bi bi-shield-check me-1" style="color:#667eea;"></i>Set New Password</h6>
+                            <div class="mb-3">
+                                <label for="newPassword" class="form-label" style="color:rgba(255,255,255,0.8);">New Password</label>
+                                <input type="password" class="form-control" id="newPassword" placeholder="Min. 8 characters" required minlength="8">
+                            </div>
+                            <div class="mb-3">
+                                <label for="confirmNewPassword" class="form-label" style="color:rgba(255,255,255,0.8);">Confirm New Password</label>
+                                <input type="password" class="form-control" id="confirmNewPassword" placeholder="Repeat new password" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 btn-submit">
+                                <span class="btn-text">Reset Password</span>
+                            </button>
+                            <div id="resetResult" class="d-none mt-2"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Custom JS -->

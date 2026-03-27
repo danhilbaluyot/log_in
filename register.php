@@ -50,14 +50,15 @@ if ($stmt->fetch()) {
     exit;
 }
 
-// ===== Insert new user (password hashed) =====
+// ===== Insert new user (password hashed, default role = User) =====
 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-$stmt = $pdo->prepare('INSERT INTO users (full_name, email, password) VALUES (:name, :email, :password)');
+$stmt = $pdo->prepare('INSERT INTO users (full_name, email, password, role) VALUES (:name, :email, :password, :role)');
 $stmt->execute([
     ':name'     => $name,
     ':email'    => $email,
     ':password' => $hashedPassword,
+    ':role'     => 'User',
 ]);
 
 echo json_encode(['success' => true, 'message' => 'Account created successfully! You can now sign in.']);

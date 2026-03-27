@@ -11,9 +11,11 @@ require_once 'db.php';
 
 $userName  = htmlspecialchars($_SESSION['user_name'], ENT_QUOTES, 'UTF-8');
 $userEmail = htmlspecialchars($_SESSION['user_email'], ENT_QUOTES, 'UTF-8');
+$userRole  = htmlspecialchars($_SESSION['user_role'] ?? 'User', ENT_QUOTES, 'UTF-8');
+$isAdmin   = ($userRole === 'Admin');
 
-// Fetch all members
-$stmt = $pdo->query('SELECT full_name, email, created_at FROM users ORDER BY created_at DESC');
+// Fetch all members (visible to all logged-in users)
+$stmt = $pdo->query('SELECT full_name, email, role, created_at FROM users ORDER BY created_at DESC');
 $members = $stmt->fetchAll();
 ?>
 <!DOCTYPE html>
@@ -221,6 +223,11 @@ $members = $stmt->fetchAll();
                     <li class="nav-item">
                         <a class="nav-link" href="#members"><i class="bi bi-people-fill me-1"></i>Members</a>
                     </li>
+                    <?php if ($isAdmin): ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#admin-panel"><i class="bi bi-shield-fill-check me-1"></i>Admin Panel</a>
+                    </li>
+                    <?php endif; ?>
                     <li class="nav-item">
                         <a class="nav-link" href="#"><i class="bi bi-gear-fill me-1"></i>Settings</a>
                     </li>
@@ -229,6 +236,7 @@ $members = $stmt->fetchAll();
                     <div class="user-badge">
                         <div class="user-avatar"><?= strtoupper(mb_substr($userName, 0, 1)) ?></div>
                         <span class="text-white small"><?= $userName ?></span>
+                        <span class="badge <?= $isAdmin ? 'bg-danger' : 'bg-primary' ?>" style="font-size:0.7rem;"><?= $userRole ?></span>
                     </div>
                     <a href="logout.php" class="btn btn-sm btn-logout">
                         <i class="bi bi-box-arrow-right me-1"></i>Logout
@@ -263,7 +271,10 @@ $members = $stmt->fetchAll();
                                     <?= strtoupper(mb_substr(htmlspecialchars($member['full_name'], ENT_QUOTES, 'UTF-8'), 0, 1)) ?>
                                 </div>
                                 <div class="member-info">
-                                    <div class="member-name"><?= htmlspecialchars($member['full_name'], ENT_QUOTES, 'UTF-8') ?></div>
+                                    <div class="member-name">
+                                        <?= htmlspecialchars($member['full_name'], ENT_QUOTES, 'UTF-8') ?>
+                                        <span class="badge <?= $member['role'] === 'Admin' ? 'bg-danger' : 'bg-secondary' ?>" style="font-size:0.65rem; margin-left:6px;"><?= htmlspecialchars($member['role'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    </div>
                                     <div class="member-email"><?= htmlspecialchars($member['email'], ENT_QUOTES, 'UTF-8') ?></div>
                                 </div>
                                 <div class="member-date">Joined <?= date('M Y', strtotime($member['created_at'])) ?></div>
@@ -274,6 +285,39 @@ $members = $stmt->fetchAll();
             </div>
         </div>
     </section>
+
+    <!-- ===== Admin Panel (Admin only) ===== -->
+    <?php if ($isAdmin): ?>
+    <section class="pb-5" id="admin-panel">
+        <div class="container">
+            <div class="members-section">
+                <h3 class="section-title"><i class="bi bi-shield-fill-check me-2" style="color:#ff6b6b;"></i>Admin Panel</h3>
+                <div class="member-card" style="border-color: rgba(255,107,107,0.2);">
+                    <div class="member-item" style="flex-direction:column; align-items:flex-start; gap:10px;">
+                        <p style="color:rgba(255,255,255,0.7); margin:0; font-size:0.9rem;">
+                            <i class="bi bi-info-circle me-1"></i>
+                            You have <strong style="color:#ff6b6b;">Admin</strong> privileges. You can manage users and access restricted areas.
+                        </p>
+                        <div class="d-flex gap-3 flex-wrap">
+                            <div style="background:rgba(102,126,234,0.1); border:1px solid rgba(102,126,234,0.2); border-radius:12px; padding:15px 20px; text-align:center;">
+                                <div style="font-size:1.5rem; font-weight:700; color:#667eea;"><?= count($members) ?></div>
+                                <div style="font-size:0.8rem; color:rgba(255,255,255,0.5);">Total Users</div>
+                            </div>
+                            <div style="background:rgba(255,107,107,0.1); border:1px solid rgba(255,107,107,0.2); border-radius:12px; padding:15px 20px; text-align:center;">
+                                <div style="font-size:1.5rem; font-weight:700; color:#ff6b6b;"><?= count(array_filter($members, fn($m) => $m['role'] === 'Admin')) ?></div>
+                                <div style="font-size:0.8rem; color:rgba(255,255,255,0.5);">Admins</div>
+                            </div>
+                            <div style="background:rgba(46,204,113,0.1); border:1px solid rgba(46,204,113,0.2); border-radius:12px; padding:15px 20px; text-align:center;">
+                                <div style="font-size:1.5rem; font-weight:700; color:#2ecc71;"><?= count(array_filter($members, fn($m) => $m['role'] === 'User')) ?></div>
+                                <div style="font-size:0.8rem; color:rgba(255,255,255,0.5);">Regular Users</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <?php endif; ?>
 
     <!-- ===== Footer ===== -->
     <footer class="text-center py-4">

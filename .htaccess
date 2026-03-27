@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# Serve index.html as default for /login (no /index.html needed)
+DirectoryIndex index.html
+
+# Optional: SPA-style routing for API calls
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^.*$ index.html [L]
